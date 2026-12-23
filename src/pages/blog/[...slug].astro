@@ -1,21 +1,8 @@
 ---
 import { getAllBlogs } from "../../lib/blog";
-import lib from 'zenn-markdown-html';
+import markdownHtml from "zenn-markdown-html";
 import Blog from "../../components/Blog.astro";
 import Layout from "../../layouts/Layout.astro";
-
-// build時にそのまま使うとエラーになるため修正
-type MarkdownOptions = {
-  embedOrigin: string;
-};
-type MarkdownHtml = (text: string, options?: MarkdownOptions) => string;
-type MarkdownHtmlAtBuild = { default: MarkdownHtml };
-
-let markdownHtml: MarkdownHtml = lib
-
-if(typeof lib !== 'function') {
-  markdownHtml = (lib as MarkdownHtmlAtBuild).default
-}
 
 export interface Props {
   title: string;
@@ -41,13 +28,12 @@ export async function getStaticPaths() {
   });
 }
 
-const { title, tags, date, body } = Astro.props;
-const slug = Astro.params.slug;
-const html = markdownHtml(body, {
+const { title, body } = Astro.props;
+const html = await markdownHtml(body, {
   embedOrigin: "https://embed.zenn.studio",
 });
 ---
-<Layout>
+<Layout title={title}>
   <h1>{title}</h1>
   <Blog html={html} />
 </Layout>
